@@ -8,7 +8,7 @@ Deterministic lossless PNG recompressor for the make.fun `png-squeeze-01-run-202
 
 Pipeline: decode the stored PNG → analyse pixels (opaque/grey/colour count/transparent key) → try colour forms (palette, grey, grey+alpha, RGB, RGBA, tRNS key) × row filters (fixed, minsum, pairs) screened by zlib level 6 → re-deflate the winner with an optimal-parsing (zopfli-style) deflate, falling back to zlib level 9 per instance. Output PNGs contain only IHDR / PLTE / tRNS / IDAT / IEND, bit depth 8.
 
-Practice-set score (kit scorer, verified): **721,183** — 8/8 exact, above the scale-kit milestone 666,661 and the zlib-L9 milestone 702,423.
+Practice-set score (kit scorer, verified): **704,508** — 8/8 exact, above the scale-kit milestone 666,661 and the zlib-L9 milestone 702,423. Single-core runtime ≈ 19 s user time, inside the 60 s sandbox wall budget.
 
 ## Run it
 

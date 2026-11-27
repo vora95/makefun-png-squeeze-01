@@ -532,6 +532,10 @@ function findMatches(data, chainLimit, stride, bpp, structUngated) {
     for (let k = 0; c >= 0 && k < chainLimit; c = prev[c], k++) {
       const dist = i - c;
       if (dist > 32768) break;
+      // Quick-reject: a candidate whose byte at offset `best` differs cannot
+      // beat the current best length, so it is never stored; skipping its
+      // extension leaves the match frontier exactly unchanged.
+      if (data[c + best] !== data[i + best]) continue;
       let len = 0;
       while (len + 4 <= maxLen) {
         if (data[c + len] !== data[i + len] || data[c + len + 1] !== data[i + len + 1] ||
@@ -863,8 +867,8 @@ function compressInstance(rgba, width, height, id) {
   // Tier A also gets ungated structural matches (row-above etc. at every position):
   // measured to beat zlib L9 there, where the gated version loses.
   const tierA = win.bytes <= 30000;
-  const effort = tierA ? { iters: 3, chain: 32 }
-    : win.bytes <= 70000 ? { iters: 3, chain: 32 } : { iters: 2, chain: 12 };
+  const effort = tierA ? { iters: 2, chain: 4 }
+    : win.bytes <= 70000 ? { iters: 1, chain: 4 } : { iters: 1, chain: 4 };
   const opt = deflateOptimal(win.data, effort, width * win.form.bpp + 1, win.form.bpp, tierA);
   if (opt !== null && opt.length < bestStream.length) { bestStream = opt; bestName = 'OPT'; }
   else {
